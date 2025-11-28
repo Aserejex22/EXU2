@@ -1,0 +1,40 @@
+version: '3.8'
+
+name: exu2-hra
+
+services:
+  operations:
+    image: operations:v1.0.2
+    build:
+      context: ./server
+    environment:
+      SERVER_PORT: 8080
+    container_name: exu2-operaciones
+    ports:
+      - "8086:8080"
+    networks:
+      - exu2-hra-net
+    restart: unless-stopped
+
+  client:
+    image: client:v1.0.2
+    build:
+      context: ./client
+      args:
+        API_HOST: localhost
+        API_PORT: 8086
+        API_BASE: /api
+        API_PROTOCOL: http
+    container_name: exu2-cliente
+    ports:
+      - "5173:80"
+    networks:
+      - exu2-hra-net
+    depends_on:
+      - operations
+    restart: unless-stopped
+
+networks:
+  exu2-hra-net:
+    driver: bridge
+
